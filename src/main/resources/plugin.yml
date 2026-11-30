@@ -3,7 +3,7 @@ version: '${project.version}'
 main: org.Cry_Legende.sHSnow.SHSnow
 api-version: '1.21'
 author: Cry_Legende
-description: Chute de neige autour des joueurs dans les mondes choisis.
+description: Fait tomber des flocons de neige autour des joueurs dans les mondes choisis, uniquement à ciel ouvert.
 
 permissions:
   shsnow.toggle:

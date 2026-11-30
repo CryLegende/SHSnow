@@ -26,29 +26,29 @@ Utilisé sur : **Opale**.
 
 ## Commandes
 
-| Commande | Description | Permission |
-|---|---|---|
-| `/snow` ou `/snow toggle` | Active ou coupe la neige pour soi. | `shsnow.toggle` |
-| `/shsnow reload` | Recharge `config.yml` et `messages.yml` ; si un fichier est illisible, la configuration précédente reste active. Marche aussi depuis la console. | `shsnow.admin.reload` |
+| Commande | Alias | Description | Permission |
+|---|---|---|---|
+| `/snow` ou `/snow toggle` | — | Active ou coupe la neige pour soi. | `shsnow.toggle` |
+| `/shsnow reload` | — | Recharge `config.yml` et `messages.yml` ; si un fichier est illisible, la configuration précédente reste active. Marche aussi depuis la console. | `shsnow.admin.reload` |
 
-`/shsnow` et `/shsnow toggle` font la même chose que `/snow` pour qui n'a pas de permission d'administration ; avec une permission d'administration, `/shsnow` affiche l'usage. L'ancienne forme `/snow reload` reste acceptée.
+`/shsnow` et `/shsnow toggle` font la même chose que `/snow` pour qui n'a pas de permission d'administration ; avec une permission d'administration, `/shsnow` affiche l'usage. La forme `/snow reload` est aussi acceptée.
 
 ## Permissions
 
 | Permission | Description | Par défaut |
 |---|---|---|
-| `shsnow.toggle` | Utiliser /snow pour activer ou couper la neige. | tout le monde |
+| `shsnow.toggle` | Utiliser /snow pour activer ou couper la neige. | `true` |
 | `shsnow.admin` | Toutes les sous-commandes de /shsnow. | `op` |
 | `shsnow.admin.reload` | Utiliser /shsnow reload. | `op` |
 
 ## Configuration
 
-Cliquez sur un fichier pour l'ouvrir :
+Fichiers par défaut, avec des valeurs d'exemple. Cliquez sur un fichier pour l'ouvrir :
 
 <pre>
 plugins/SHSnow/
 ├── <a href="src/main/resources/config.yml">config.yml</a>     mondes, particules, densité, rayon, vitesse, toits
-└── <a href="src/main/resources/messages.yml">messages.yml</a>
+└── <a href="src/main/resources/messages.yml">messages.yml</a>   messages du plugin
 </pre>
 
 ## Compilation

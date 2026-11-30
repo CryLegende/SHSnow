@@ -8,7 +8,7 @@
 #   /snow [toggle]    Active ou coupe la neige pour soi (aussi /shsnow et /shsnow toggle, tant qu'on n'a pas de
 #                     permission d'administration).
 #   /shsnow reload    Recharge config.yml et messages.yml ; si un fichier est illisible, la configuration précédente
-#                     reste active. Marche aussi depuis la console (ancienne forme : /snow reload).
+#                     reste active. Marche aussi depuis la console (aussi : /snow reload).
 #
 # Permissions :
 #   shsnow.toggle         /snow et /snow toggle (tout le monde par défaut).
