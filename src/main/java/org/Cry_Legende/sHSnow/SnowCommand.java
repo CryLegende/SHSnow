@@ -77,13 +77,13 @@ final class SnowCommand {
     private static int usage(SHSnow plugin, CommandSender sender) {
         StringBuilder commands = new StringBuilder();
         if (can(sender, TOGGLE_PERMISSION)) {
-            commands.append("/snow [toggle]");
+            commands.append(plugin.text("usage-forms.toggle"));
         }
         if (can(sender, RELOAD_PERMISSION)) {
             if (!commands.isEmpty()) {
-                commands.append(" | ");
+                commands.append(plugin.text("usage-forms.separator"));
             }
-            commands.append("/shsnow reload");
+            commands.append(plugin.text("usage-forms.reload"));
         }
         plugin.send(sender, "usage", "commands", commands.toString());
         return Command.SINGLE_SUCCESS;

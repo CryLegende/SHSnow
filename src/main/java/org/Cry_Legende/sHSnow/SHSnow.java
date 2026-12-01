@@ -13,7 +13,6 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -24,6 +23,9 @@ public final class SHSnow extends JavaPlugin {
 
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacyAmpersand();
 
+    // The worlds are the server's own list: the example worlds of the jar are never added to it
+    private static final String[] CONTENTS = {"worlds"};
+
     private final RoofCache roofs = new RoofCache();
     // Set on players who turned the snow off; saved with their player data
     private NamespacedKey hiddenKey;
@@ -33,30 +35,46 @@ public final class SHSnow extends JavaPlugin {
     @Override
     public void onEnable() {
         hiddenKey = new NamespacedKey(this, "hidden");
-        saveDefaultConfig();
-        load();
+        // At startup there is nothing to keep: a broken file falls back to the values of the jar
+        load(readOrJar("config.yml", CONTENTS), readOrJar("messages.yml"));
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
-            event.registrar().register(SnowCommand.player(this), "Active ou coupe la chute de neige.", List.of());
-            event.registrar().register(SnowCommand.admin(this), "Administration de SHSnow.", List.of());
+            event.registrar().register(SnowCommand.player(this), text("command-description-snow"), List.of());
+            event.registrar().register(SnowCommand.admin(this), text("command-description-shsnow"), List.of());
         });
     }
 
     /**
-     * Rereads config.yml and messages.yml. Both are parsed first and nothing is applied unless both are valid,
-     * so a broken file leaves the running configuration untouched.
+     * Rereads config.yml and messages.yml, adding the options of the jar they lack. Both are parsed first and nothing
+     * is applied unless both are valid, so a broken file leaves the running configuration untouched.
      */
     void reload() throws ReloadException {
-        parse("config.yml");
-        parse("messages.yml");
-        load();
+        FileConfiguration config = parse("config.yml", CONTENTS);
+        FileConfiguration texts = parse("messages.yml");
+        load(config, texts);
     }
 
-    private void parse(String name) throws ReloadException {
+    private FileConfiguration parse(String name, String... contents) throws ReloadException {
         try {
-            new YamlConfiguration().load(new File(getDataFolder(), name));
+            return FichierConfig.charger(this, name, contents);
         } catch (IOException | InvalidConfigurationException e) {
-            String detail = e.getMessage() == null ? e.toString() : e.getMessage().lines().findFirst().orElse("");
+            // FichierConfig puts the file name in front of the YAML error: keep the error itself
+            Throwable error = e instanceof InvalidConfigurationException && e.getCause() != null ? e.getCause() : e;
+            String detail = error.getMessage() == null ? error.toString() : error.getMessage().lines().findFirst().orElse("");
             throw new ReloadException(name, detail, e);
+        }
+    }
+
+    private FileConfiguration readOrJar(String name, String... contents) {
+        try {
+            return parse(name, contents);
+        } catch (ReloadException e) {
+            getLogger().severe(e.getMessage() + " (the values of the jar are used)");
+            YamlConfiguration empty = new YamlConfiguration();
+            InputStream defaults = getResource(name);
+            if (defaults != null) {
+                empty.setDefaults(YamlConfiguration.loadConfiguration(new InputStreamReader(defaults, StandardCharsets.UTF_8)));
+            }
+            return empty;
         }
     }
 
@@ -73,10 +91,9 @@ public final class SHSnow extends JavaPlugin {
         }
     }
 
-    void load() {
-        reloadConfig();
-        loadMessages();
-        SnowSettings settings = SnowSettings.load(getConfig(), getLogger());
+    private void load(FileConfiguration config, FileConfiguration texts) {
+        messages = texts;
+        SnowSettings settings = SnowSettings.load(config, getLogger());
         roofs.configure(settings.ignoredRoofBlocks(), settings.roofCacheTicks());
         if (task != null) {
             task.cancel();
@@ -111,15 +128,9 @@ public final class SHSnow extends JavaPlugin {
         }
     }
 
-    private void loadMessages() {
-        File file = new File(getDataFolder(), "messages.yml");
-        if (!file.exists()) {
-            saveResource("messages.yml", false);
-        }
-        messages = YamlConfiguration.loadConfiguration(file);
-        InputStream defaults = getResource("messages.yml");
-        if (defaults != null) {
-            messages.setDefaults(YamlConfiguration.loadConfiguration(new InputStreamReader(defaults, StandardCharsets.UTF_8)));
-        }
+    /** Raw text of messages.yml (colour codes untouched), or an empty string. */
+    String text(String path) {
+        String text = messages.getString(path);
+        return text == null ? "" : text;
     }
 }

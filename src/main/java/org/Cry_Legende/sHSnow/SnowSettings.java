@@ -1,15 +1,12 @@
 package org.Cry_Legende.sHSnow;
 
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
-import org.bukkit.Registry;
 import org.bukkit.configuration.ConfigurationSection;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import java.util.logging.Logger;
 
@@ -27,11 +24,11 @@ record SnowSettings(
     static SnowSettings load(ConfigurationSection config, Logger logger) {
         List<Particle> particles = new ArrayList<>();
         for (String id : config.getStringList("particles")) {
-            NamespacedKey key = NamespacedKey.fromString(id.toLowerCase(Locale.ROOT));
-            Particle particle = key == null ? null : Registry.PARTICLE_TYPE.get(key);
+            Particle particle = NomsJeu.particule(id, logger, "config.yml (particles)");
             if (particle == null) {
-                logger.warning("Unknown particle in config.yml: " + id);
-            } else if (particle.getDataType() != Void.class) {
+                continue;
+            }
+            if (particle.getDataType() != Void.class) {
                 logger.warning("Particle " + id + " needs extra data (color, block or item) and is skipped");
             } else {
                 particles.add(particle);
