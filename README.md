@@ -47,7 +47,7 @@ Fichiers par défaut, avec des valeurs d'exemple. Cliquez sur un fichier pour l'
 
 <pre>
 plugins/SHSnow/
-├── <a href="src/main/resources/config.yml">config.yml</a>     mondes, particules, densité, rayon, vitesse, toits
+├── <a href="src/main/resources/config.yml">config.yml</a>     mondes, particules, densité, rayon, vitesse, toits, distance maximale, niveau de détail selon la distance
 └── <a href="src/main/resources/messages.yml">messages.yml</a>   messages du plugin
 </pre>
 

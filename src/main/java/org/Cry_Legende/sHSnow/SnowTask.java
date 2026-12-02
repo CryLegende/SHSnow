@@ -68,11 +68,25 @@ final class SnowTask implements Runnable {
         int kinds = particles.size();
         double radius = settings.radius();
         double speed = settings.fallSpeed();
+        // The client never shows a particle more than 32 blocks from its camera: farther flakes are not sent.
+        double max = settings.maxDistance();
+        double maxSquared = max > 0 ? max * max : Double.MAX_VALUE;
+        // Level of detail: past lod.distance only a share of the flakes is sent; the snow near the player is unchanged.
+        double lod = settings.lodDistance();
+        double lodSquared = lod > 0 ? lod * lod : Double.MAX_VALUE;
+        double farFraction = settings.lodFarFraction();
         int sent = 0;
         for (int i = 0; i < settings.particlesPerPlayer(); i++) {
-            double x = viewer.x() + random.nextDouble(-radius, radius);
-            double y = viewer.y() + random.nextDouble(-radius, radius);
-            double z = viewer.z() + random.nextDouble(-radius, radius);
+            double dx = random.nextDouble(-radius, radius);
+            double dy = random.nextDouble(-radius, radius);
+            double dz = random.nextDouble(-radius, radius);
+            double distanceSquared = dx * dx + dy * dy + dz * dz;
+            if (distanceSquared > maxSquared || distanceSquared > lodSquared && random.nextDouble() >= farFraction) {
+                continue;
+            }
+            double x = viewer.x() + dx;
+            double y = viewer.y() + dy;
+            double z = viewer.z() + dz;
             if (y - ROOF_CLEARANCE < viewer.roofs().roofY((int) Math.floor(x), (int) Math.floor(z))) {
                 continue;
             }

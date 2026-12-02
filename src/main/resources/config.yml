@@ -45,6 +45,17 @@ fall-speed: 0.09
 # Intervalle entre deux vagues de flocons (en ticks, 20 ticks = 1 seconde).
 interval-ticks: 11
 
+# Distance maximale entre le joueur et un flocon envoyé (en blocs). Le jeu n'affiche aucune particule à plus de
+# 32 blocs : 32 n'enlève rien de visible. 0 = aucune limite.
+max-distance: 32
+
+# Niveau de détail selon la distance, pour alléger le réseau : au-delà de « distance » blocs, seule la part
+# « far-fraction » des flocons est envoyée (0.5 = un sur deux). La neige proche du joueur ne change pas, les flocons
+# lointains sont minuscules. distance 0 = désactivé.
+lod:
+  distance: 0
+  far-fraction: 1.0
+
 roof:
   # Blocs qui ne comptent pas comme un toit : la neige passe au travers.
   ignored-blocks:
